@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>成语学习记录</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #2c3e50;
+  --primary-light: #3498db;
+  --danger: #e74c3c;
+  --success: #27ae60;
+  --bg: #f5f6f8;
+  --card: #fff;
+  --text: #2c3e50;
+  --text-light: #7f8c8d;
+  --border: #e8ecf0;
+  --shadow: 0 1px 2px rgba(0,0,0,0.05);
+  --radius: 8px;
+  --common-color: #3498db;
+  --rare-color: #9b59b6;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 80px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Header */
+header {
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+header h1 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+header nav {
+  display: flex;
+  gap: 0;
+  background: rgba(255,255,255,0.12);
+  border-radius: 6px;
+  overflow: hidden;
+}
+header nav button {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+header nav button.active {
+  background: #fff;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* User bar */
+.user-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.user-bar .user-label { color: var(--text-light); white-space: nowrap; }
+.user-bar select {
+  flex: 1;
+  min-width: 80px;
+  max-width: 160px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 0.85rem;
+  background: var(--card);
+  font-family: inherit;
+}
+.user-bar .btn-add-user {
+  padding: 5px 12px;
+  border: 1px dashed var(--primary-light);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--primary-light);
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.user-bar .btn-add-user:hover { background: #eaf2f8; }
+.user-bar .btn-del-user {
+  padding: 5px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-light);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.user-bar .btn-del-user:hover { color: var(--danger); }
+
+/* Main content */
+main { max-width: 900px; margin: 0 auto; padding: 12px 16px; }
+
+/* Page panels */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tb-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+}
+.tb-btn:hover { background: #eaf2f8; border-color: var(--primary-light); }
+.tb-btn.btn-sync-btn {
+  background: var(--primary-light);
+  color: #fff;
+  border-color: var(--primary-light);
+  font-weight: 600;
+  animation: syncPulse 3s ease-in-out infinite;
+}
+.tb-btn.btn-sync-btn:hover { background: #2980b9; }
+@keyframes syncPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52,152,219,0.4); }
+  50% { box-shadow: 0 0 0 5px rgba(52,152,219,0); }
+}
+.sync-status {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* Search */
+.search-wrap {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+.search-wrap input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+  background: var(--card);
+}
+.search-wrap input:focus { outline: none; border-color: var(--primary-light); }
+.search-wrap .btn-clear {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text-light);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.search-wrap .btn-clear:hover { color: var(--danger); border-color: var(--danger); }
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.toast {
+  background: #2c3e50;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-family: "Comic Sans MS", "KaiTi", "STKaiti", cursive;
+  animation: toastIn 0.25s ease-out, toastOut 0.25s 2.75s ease-in forwards;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+}
+@keyframes toastIn {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes toastOut {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+/* Zones */
+.zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .zones { grid-template-columns: 1fr; }
+}
+
+.zone {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  min-height: 160px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  border: 2px solid transparent;
+}
+.zone.drag-over {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+}
+.zone-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.zone-header .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.zone-header .dot.common { background: var(--common-color); }
+.zone-header .dot.rare { background: var(--rare-color); }
+.zone-header .count {
+  color: var(--text-light);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+/* Idiom cards */
+.idiom-card {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  position: relative;
+  cursor: grab;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  border-left: 3px solid var(--common-color);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.idiom-card.rare { border-left-color: var(--rare-color); }
+.idiom-card:active { cursor: grabbing; }
+.idiom-card.dragging { opacity: 0.35; transform: scale(0.95); }
+.idiom-card .card-word {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 3px;
+  color: var(--text);
+}
+.idiom-card .card-meaning {
+  font-size: 0.82rem;
+  color: var(--text-light);
+  line-height: 1.45;
+  padding-right: 44px;
+}
+.idiom-card .card-author {
+  font-size: 0.7rem;
+  color: var(--primary-light);
+  margin-top: 3px;
+}
+.idiom-card .card-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 3px;
+}
+.card-actions button {
+  width: 26px; height: 26px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.card-actions .btn-edit { background: #eaf2f8; color: var(--primary-light); }
+.card-actions .btn-del { background: #fdedec; color: var(--danger); }
+.card-actions .btn-edit:hover { background: #d4e6f1; }
+.card-actions .btn-del:hover { background: #f5b7b1; }
+
+.empty-hint {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.82rem;
+  padding: 20px 0;
+}
+
+/* FAB */
+.fab {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: #fff;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(52,152,219,0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fab:hover { transform: scale(1.06); }
+.fab:active { transform: scale(0.94); }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+  animation: modalIn 0.2s ease-out;
+}
+@keyframes modalIn {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal h3 { margin-bottom: 14px; font-size: 1.05rem; }
+.modal label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-bottom: 3px;
+  color: var(--text-light);
+}
+.modal input, .modal textarea, .modal select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+.modal input:focus, .modal textarea:focus, .modal select:focus {
+  outline: none;
+  border-color: var(--primary-light);
+}
+.modal textarea { resize: vertical; min-height: 72px; }
+.modal .modal-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.modal .modal-btns button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: opacity 0.15s;
+}
+.modal .modal-btns button:active { opacity: 0.75; }
+.btn-save { background: var(--primary-light); color: #fff; }
+.btn-cancel { background: var(--bg); color: var(--text); }
+.modal .hint {
+  font-size: 0.78rem;
+  color: var(--text-light);
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  background: #fef9e7;
+  border-radius: 5px;
+  border-left: 3px solid #f1c40f;
+}
+
+/* Training */
+.training-start {
+  text-align: center;
+  padding: 48px 16px;
+}
+.training-start .icon { font-size: 3.5rem; margin-bottom: 12px; }
+.training-start h2 { margin-bottom: 6px; font-size: 1.2rem; }
+.training-start p { color: var(--text-light); margin-bottom: 20px; line-height: 1.5; }
+.training-start .btn-start {
+  padding: 12px 36px;
+  font-size: 1rem;
+  background: var(--primary-light);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.15s;
+}
+.training-start .btn-start:active { transform: scale(0.95); }
+
+.training-quiz { display: none; }
+.training-quiz.active { display: block; }
+
+.quiz-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.quiz-progress { font-size: 0.85rem; color: var(--text-light); font-weight: 500; }
+.quiz-timer { font-size: 0.85rem; color: var(--primary-light); font-weight: 600; }
+.quiz-progress-bar {
+  height: 3px; background: var(--border); border-radius: 2px;
+  margin-bottom: 20px; overflow: hidden;
+}
+.quiz-progress-bar .fill {
+  height: 100%; background: var(--primary-light); border-radius: 2px; transition: width 0.3s;
+}
+.quiz-word {
+  text-align: center; font-size: 1.8rem; font-weight: 700;
+  margin-bottom: 24px; color: var(--text);
+}
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-options button {
+  padding: 12px 14px; text-align: left;
+  border: 2px solid var(--border); border-radius: 8px;
+  background: var(--card); font-size: 0.9rem; cursor: pointer;
+  transition: all 0.2s; line-height: 1.45;
+}
+.quiz-options button:not(.correct):not(.wrong):not(:disabled):hover {
+  border-color: var(--primary-light); background: #eaf2f8;
+}
+.quiz-options button.correct {
+  border-color: var(--success); background: #eafaf1; color: var(--success);
+}
+.quiz-options button.wrong {
+  border-color: var(--danger); background: #fdedec; color: var(--danger);
+}
+.quiz-options button:disabled { cursor: default; }
+
+.training-result { display: none; }
+.training-result.active { display: block; }
+.result-summary { text-align: center; padding: 32px 16px; }
+.result-summary .score-ring {
+  width: 100px; height: 100px; border-radius: 50%;
+  margin: 0 auto 12px; display: flex; align-items: center;
+  justify-content: center; font-size: 1.6rem; font-weight: 700;
+  color: var(--primary-light); border: 4px solid var(--primary-light);
+}
+.result-summary .stats { display: flex; gap: 20px; justify-content: center; margin-top: 12px; }
+.result-summary .stat { text-align: center; }
+.result-summary .stat .val { font-size: 1.15rem; font-weight: 600; }
+.result-summary .stat .lbl { font-size: 0.75rem; color: var(--text-light); }
+
+.wrong-list { margin-top: 20px; }
+.wrong-list h4 { font-size: 0.95rem; margin-bottom: 10px; color: var(--danger); }
+.wrong-item {
+  background: #fdedec; border-radius: 6px; padding: 10px 12px;
+  margin-bottom: 6px; border-left: 3px solid var(--danger);
+}
+.wrong-item .wi-word { font-weight: 600; margin-bottom: 3px; }
+.wrong-item .wi-detail { font-size: 0.82rem; color: var(--text-light); line-height: 1.45; }
+.wrong-item .wi-detail span.correct { color: var(--success); font-weight: 500; }
+.wrong-item .wi-detail span.user-wrong { color: var(--danger); text-decoration: line-through; }
+
+.result-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+.result-actions button {
+  padding: 10px 24px; border: none; border-radius: 6px;
+  font-size: 0.9rem; cursor: pointer; font-weight: 500;
+}
+.result-actions .btn-retry { background: var(--primary-light); color: #fff; }
+.result-actions .btn-back { background: var(--bg); color: var(--text); }
+
+/* Touch drag clone */
+.touch-clone {
+  position: fixed; z-index: 999; pointer-events: none; opacity: 0.85;
+  transform: rotate(2deg); box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  width: 180px; background: var(--card); border-radius: 6px;
+  padding: 10px; font-size: 0.9rem; font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>成语学习记录</h1>
+  <nav>
+    <button id="tabManage" class="active">词汇管理</button>
+    <button id="tabTrain">每日训练</button>
+  </nav>
+</header>
+
+<div class="user-bar">
+  <span class="user-label">当前用户：</span>
+  <select id="userSelect"></select>
+  <button class="btn-add-user" id="btnAddUser">+ 添加用户</button>
+  <button class="btn-del-user" id="btnDelUser" title="删除当前用户">🗑</button>
+</div>
+
+<main>
+  <!-- 词汇管理页 -->
+  <section id="pageManage" class="page active">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="搜索成语，如输入"一"查找所有带"一"的成语..." autocomplete="off">
+      <button class="btn-clear" id="btnClearSearch" style="display:none">✕ 清除</button>
+    </div>
+    <div class="toolbar">
+      <button class="tb-btn" id="btnExport" title="导出为JSON文件">📤 导出</button>
+      <button class="tb-btn" id="btnImport" title="从JSON文件导入">📥 导入</button>
+      <button class="tb-btn btn-sync-btn" id="btnSync" title="同步数据到云端">🔄 同步</button>
+      <button class="tb-btn" id="btnToken" title="修改GitHub Token">⚙ Token</button>
+      <span class="sync-status" id="syncStatus"></span>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+    <div class="zones" id="zones">
+      <div class="zone" id="zoneCommon" data-category="common">
+        <div class="zone-header">
+          <span class="dot common"></span> 常用词汇
+          <span class="count" id="countCommon"></span>
+        </div>
+        <div class="zone-body" id="zoneCommonBody"></div>
+      </div>
+      <div class="zone" id="zoneRare" data-category="rare">
+        <div class="zone-header">
+          <span class="dot rare"></span> 生僻词汇
+          <span class="count" id="countRare"></span>
+        </div>
+        <div class="zone-body" id="zoneRareBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 每日训练页 -->
+  <section id="pageTrain" class="page">
+    <div class="training-start" id="trainStart">
+      <div class="icon">📝</div>
+      <h2>每日成语训练</h2>
+      <p id="trainInfo"></p>
+      <button class="btn-start" id="btnStartTrain">开始训练</button>
+    </div>
+    <div class="training-quiz" id="trainQuiz">
+      <div class="quiz-top">
+        <span class="quiz-progress" id="quizProgress"></span>
+        <span class="quiz-timer" id="quizTimer">00:00</span>
+      </div>
+      <div class="quiz-progress-bar"><div class="fill" id="quizProgressBar" style="width:0%"></div></div>
+      <div class="quiz-word" id="quizWord"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+    </div>
+    <div class="training-result" id="trainResult"></div>
+  </section>
+</main>
+
+<button class="fab" id="btnAdd" title="添加成语">+</button>
+
+<!-- 成语模态框 -->
+<div class="modal-overlay" id="modalIdiom">
+  <div class="modal">
+    <h3 id="modalIdiomTitle">添加成语</h3>
+    <label for="inputWord">成语</label>
+    <input type="text" id="inputWord" placeholder="输入成语" maxlength="20">
+    <label for="inputMeaning">含义</label>
+    <textarea id="inputMeaning" placeholder="输入成语含义" maxlength="500"></textarea>
+    <label for="inputCategory">分类</label>
+    <select id="inputCategory">
+      <option value="common">常用词汇</option>
+      <option value="rare">生僻词汇</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="btnIdiomCancel">取消</button>
+      <button class="btn-save" id="btnIdiomSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 用户模态框 -->
+<div class="modal-overlay" id="modalUser">
+  <div class="modal">
+    <h3>添加用户</h3>
+    <label for="inputUserName">用户名称</label>
+    <input type="text" id="inputUserName" placeholder="输入你的名字" maxlength="20">
+    <label for="inputVerifyCode">验证码</label>
+    <input type="password" id="inputVerifyCode" placeholder="请输入验证码" maxlength="10">
+    <div class="hint">验证码用于防止陌生人添加。请向管理员索取。</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="btnUserCancel">取消</button>
+      <button class="btn-save" id="btnUserSave">添加</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ====== GitHub Gist Sync Config ======
+const GIST_ID = '8387183449225b20e91763c2cc925be9';
+const GIST_FILENAME = 'idioms.json';
+const SYNC_TOKEN_KEY = 'gist_token';
+const APP_DATA_KEY = 'idioms_app_data';
+const VERIFY_CODE = '4646';
+
+function getToken() {
+  return localStorage.getItem(SYNC_TOKEN_KEY);
+}
+
+async function gistFetch() {
+  const token = getToken();
+  if (!token) return null;
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!res.ok) return null;
+    const gist = await res.json();
+    const content = gist.files[GIST_FILENAME]?.content;
+    return content ? JSON.parse(content) : null;
+  } catch { return null; }
+}
+
+async function gistPush(data) {
+  const token = getToken();
+  if (!token) return { ok: false, reason: 'no_token' };
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' },
+      body: JSON.stringify({ files: { [GIST_FILENAME]: { content: JSON.stringify(data) } } })
+    });
+    if (res.ok) return { ok: true };
+    if (res.status === 403) {
+      const body = await res.json().catch(() => ({}));
+      if (body.message && body.message.includes('rate limit')) {
+        return { ok: false, reason: 'rate_limit' };
+      }
+      return { ok: false, reason: 'forbidden' };
+    }
+    return { ok: false, reason: 'error', status: res.status };
+  } catch { return { ok: false, reason: 'network' }; }
+}
+
+let _pushPromise = null;
+
+async function saveAppData(data) {
+  localStorage.setItem(APP_DATA_KEY, JSON.stringify(data));
+  _pushPromise = gistPush(data);
+  return _pushPromise;
+}
+
+function persist() {
+  appData = { users, idioms, currentUserId, _deletedIds, _deletedUserIds };
+  return saveAppData(appData);
+}
+
+// ====== Data Layer ======
+function loadAppData() {
+  try {
+    const raw = localStorage.getItem(APP_DATA_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      // Ensure new fields exist
+      if (!data._deletedIds) data._deletedIds = [];
+      if (!data._deletedUserIds) data._deletedUserIds = [];
+      return data;
+    }
+  } catch {}
+  // Migrate old format
+  try {
+    const oldRaw = localStorage.getItem('idioms');
+    if (oldRaw) {
+      const oldIdioms = JSON.parse(oldRaw);
+      if (Array.isArray(oldIdioms) && oldIdioms.length > 0) {
+        const defaultUser = { id: generateId(), name: '默认用户', createdAt: new Date().toISOString() };
+        return {
+          users: [defaultUser],
+          idioms: oldIdioms.map(i => ({ ...i, userId: defaultUser.id })),
+          currentUserId: defaultUser.id,
+          _deletedIds: [],
+          _deletedUserIds: []
+        };
+      }
+    }
+  } catch {}
+  return { users: [], idioms: [], currentUserId: null, _deletedIds: [], _deletedUserIds: [] };
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 6);
+}
+
+// ====== App State ======
+let appData = loadAppData();
+let users = appData.users;
+let idioms = appData.idioms;
+let currentUserId = appData.currentUserId;
+let _deletedUserIds = appData._deletedUserIds || [];
+let _deletedIds = appData._deletedIds || [];
+
+// Only auto-create default user if there's NO token (can't sync anyway)
+// If token exists, initialSync will pull users from remote
+if (users.length === 0 && !getToken()) {
+  const defaultUser = { id: generateId(), name: '默认用户', createdAt: new Date().toISOString() };
+  users.push(defaultUser);
+  currentUserId = defaultUser.id;
+  persist();
+}
+
+function getCurrentUser() {
+  return users.find(u => u.id === currentUserId);
+}
+
+function getMyIdioms() {
+  return idioms.filter(i => i.userId === currentUserId);
+}
+
+function getUserName(uid) {
+  const u = users.find(u => u.id === uid);
+  return u ? u.name : '未知';
+}
+
+// Training / Modal state
+let editingId = null;
+let currentTab = 'manage';
+let trainQuestions = [];
+let trainIndex = 0;
+let trainCorrect = 0;
+let trainWrongItems = [];
+let trainStartTime = 0;
+let trainTimerInterval = null;
+let trainAnswered = false;
+
+// ====== DOM refs ======
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+const pageManage = $('#pageManage');
+const pageTrain = $('#pageTrain');
+const tabManage = $('#tabManage');
+const tabTrain = $('#tabTrain');
+const zoneCommonBody = $('#zoneCommonBody');
+const zoneRareBody = $('#zoneRareBody');
+const countCommon = $('#countCommon');
+const countRare = $('#countRare');
+const btnAdd = $('#btnAdd');
+const userSelect = $('#userSelect');
+const btnAddUser = $('#btnAddUser');
+const btnDelUser = $('#btnDelUser');
+const modalIdiom = $('#modalIdiom');
+const modalUser = $('#modalUser');
+const modalIdiomTitle = $('#modalIdiomTitle');
+const inputWord = $('#inputWord');
+const inputMeaning = $('#inputMeaning');
+const inputCategory = $('#inputCategory');
+const trainStart = $('#trainStart');
+const trainQuiz = $('#trainQuiz');
+const trainResult = $('#trainResult');
+const trainInfo = $('#trainInfo');
+
+// ====== User management ======
+function renderUserSelect() {
+  userSelect.innerHTML = users.map(u =>
+    `<option value="${u.id}" ${u.id === currentUserId ? 'selected' : ''}>${escHtml(u.name)}</option>`
+  ).join('');
+  btnDelUser.style.display = users.length > 1 ? '' : 'none';
+  // Update training info with total idiom count
+  updateTrainInfo();
+}
+
+userSelect.addEventListener('change', () => {
+  currentUserId = userSelect.value;
+  persist();
+  renderZones();
+  setupCardEvents();
+  renderUserSelect();
+});
+
+btnAddUser.addEventListener('click', () => {
+  $('#inputUserName').value = '';
+  $('#inputVerifyCode').value = '';
+  modalUser.classList.add('show');
+  $('#inputUserName').focus();
+});
+
+$('#btnUserCancel').addEventListener('click', () => modalUser.classList.remove('show'));
+modalUser.addEventListener('click', (e) => { if (e.target === modalUser) modalUser.classList.remove('show'); });
+
+$('#btnUserSave').addEventListener('click', () => {
+  const name = $('#inputUserName').value.trim();
+  const code = $('#inputVerifyCode').value.trim();
+  if (!name) { $('#inputUserName').focus(); return; }
+  if (code !== VERIFY_CODE) {
+    alert('验证码错误！');
+    $('#inputVerifyCode').focus();
+    return;
+  }
+  const newUser = { id: generateId(), name, createdAt: new Date().toISOString() };
+  users.push(newUser);
+  currentUserId = newUser.id;
+  persist();
+  modalUser.classList.remove('show');
+  renderUserSelect();
+  renderZones();
+  setupCardEvents();
+});
+
+btnDelUser.addEventListener('click', () => {
+  const user = getCurrentUser();
+  if (!user) return;
+  const userCount = getMyIdioms().length;
+  const msg = userCount > 0
+    ? `确定删除用户"${user.name}"吗？\n\n该用户有 ${userCount} 个成语，删除后这些成语也将被移除。`
+    : `确定删除用户"${user.name}"吗？`;
+  if (!confirm(msg)) return;
+  const deletedUserId = currentUserId;
+  idioms = idioms.filter(i => i.userId !== deletedUserId);
+  users = users.filter(u => u.id !== deletedUserId);
+  _deletedUserIds.push({ id: deletedUserId, deletedAt: new Date().toISOString() });
+  currentUserId = users[0]?.id || null;
+  if (!currentUserId) {
+    const newUser = { id: generateId(), name: '默认用户', createdAt: new Date().toISOString() };
+    users.push(newUser);
+    currentUserId = newUser.id;
+  }
+  persist();
+  renderUserSelect();
+  renderZones();
+  setupCardEvents();
+});
+
+// ====== Rendering ======
+function getByCategory(cat) {
+  let list = getMyIdioms().filter(i => i.category === cat);
+  if (searchQuery) {
+    list = list.filter(i => i.word.includes(searchQuery));
+  }
+  return list;
+}
+
+function renderZones() {
+  const common = getByCategory('common');
+  const rare = getByCategory('rare');
+  countCommon.textContent = `(${common.length})`;
+  countRare.textContent = `(${rare.length})`;
+
+  renderZone(zoneCommonBody, common, 'common');
+  renderZone(zoneRareBody, rare, 'rare');
+}
+
+function renderZone(container, items, category) {
+  if (items.length === 0) {
+    container.innerHTML = '<div class="empty-hint">还没有成语，点击右下角 + 添加</div>';
+    return;
+  }
+  container.innerHTML = items.map(i => `
+    <div class="idiom-card ${i.category === 'rare' ? 'rare' : ''}"
+         draggable="true"
+         data-id="${i.id}"
+         data-category="${i.category}">
+      <div class="card-word">${escHtml(i.word)}</div>
+      <div class="card-meaning">${escHtml(i.meaning)}</div>
+      ${users.length > 1 ? `<div class="card-author">—— ${escHtml(getUserName(i.userId))}</div>` : ''}
+      <div class="card-actions">
+        <button class="btn-edit" data-id="${i.id}" title="编辑">✎</button>
+        <button class="btn-del" data-id="${i.id}" title="删除">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return s.replace(/[&<>"']/g, c => map[c]);
+}
+
+// ====== Toast ======
+function showToast(msg, duration) {
+  duration = duration || 3000;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  $('#toastContainer').appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, duration);
+}
+
+// ====== Search ======
+let searchQuery = '';
+
+$('#searchInput').addEventListener('input', () => {
+  searchQuery = $('#searchInput').value.trim();
+  $('#btnClearSearch').style.display = searchQuery ? '' : 'none';
+  renderZones();
+  setupCardEvents();
+});
+
+$('#btnClearSearch').addEventListener('click', () => {
+  $('#searchInput').value = '';
+  searchQuery = '';
+  $('#btnClearSearch').style.display = 'none';
+  renderZones();
+  setupCardEvents();
+  $('#searchInput').focus();
+});
+
+// ====== Idiom Modal ======
+function openModal(idiom) {
+  if (idiom) {
+    editingId = idiom.id;
+    modalIdiomTitle.textContent = '编辑成语';
+    inputWord.value = idiom.word;
+    inputMeaning.value = idiom.meaning;
+    inputCategory.value = idiom.category;
+  } else {
+    editingId = null;
+    modalIdiomTitle.textContent = '添加成语';
+    inputWord.value = '';
+    inputMeaning.value = '';
+    inputCategory.value = 'common';
+  }
+  modalIdiom.classList.add('show');
+  inputWord.focus();
+}
+
+function closeIdiomModal() {
+  modalIdiom.classList.remove('show');
+  editingId = null;
+}
+
+btnAdd.addEventListener('click', () => openModal(null));
+$('#btnIdiomCancel').addEventListener('click', closeIdiomModal);
+modalIdiom.addEventListener('click', (e) => { if (e.target === modalIdiom) closeIdiomModal(); });
+
+$('#btnIdiomSave').addEventListener('click', () => {
+  const word = inputWord.value.trim();
+  const meaning = inputMeaning.value.trim();
+  if (!word) { inputWord.focus(); return; }
+  if (!meaning) { inputMeaning.focus(); return; }
+
+  if (editingId) {
+    const idx = idioms.findIndex(i => i.id === editingId);
+    if (idx !== -1) {
+      idioms[idx].word = word;
+      idioms[idx].meaning = meaning;
+      idioms[idx].category = inputCategory.value;
+      idioms[idx].updatedAt = new Date().toISOString();
+    }
+  } else {
+    idioms.push({
+      id: generateId(),
+      word,
+      meaning,
+      category: inputCategory.value,
+      userId: currentUserId,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+  }
+  persist();
+  closeIdiomModal();
+  renderZones();
+  setupCardEvents();
+  showToast('✨ 不要忘记点击同步喵~', 3500);
+});
+
+// ====== Card events ======
+function setupCardEvents() {
+  $$('.btn-edit').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idiom = idioms.find(i => i.id === btn.dataset.id);
+      if (idiom) openModal(idiom);
+    });
+  });
+  $$('.btn-del').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idiom = idioms.find(i => i.id === btn.dataset.id);
+      if (idiom && confirm(`确定删除"${idiom.word}"吗？`)) {
+        idioms = idioms.filter(i => i.id !== btn.dataset.id);
+        _deletedIds.push({ id: btn.dataset.id, deletedAt: new Date().toISOString() });
+        persist();
+        renderZones();
+        setupCardEvents();
+      }
+    });
+  });
+}
+
+// ====== Desktop Drag & Drop ======
+let draggedId = null;
+let draggedCategory = null;
+
+document.addEventListener('dragstart', (e) => {
+  const card = e.target.closest('.idiom-card');
+  if (!card) return;
+  draggedId = card.dataset.id;
+  draggedCategory = card.dataset.category;
+  card.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', draggedId);
+});
+
+document.addEventListener('dragend', (e) => {
+  const card = e.target.closest('.idiom-card');
+  if (card) card.classList.remove('dragging');
+  $$('.zone').forEach(z => z.classList.remove('drag-over'));
+  draggedId = null;
+  draggedCategory = null;
+});
+
+$$('.zone').forEach(zone => {
+  zone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    zone.classList.add('drag-over');
+  });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    if (!draggedId) return;
+    const newCategory = zone.dataset.category;
+    if (newCategory === draggedCategory) return;
+    const idiom = idioms.find(i => i.id === draggedId);
+    if (idiom) {
+      idiom.category = newCategory;
+      persist();
+      renderZones();
+      setupCardEvents();
+    }
+  });
+});
+
+// ====== Mobile Touch Drag ======
+let touchClone = null;
+let touchDraggedId = null;
+let touchDraggedCategory = null;
+let touchStartX, touchStartY, touchOffsetX, touchOffsetY, touchMoved = false;
+
+document.addEventListener('touchstart', (e) => {
+  const card = e.target.closest('.idiom-card');
+  if (!card || e.target.closest('button')) return;
+  touchMoved = false;
+  touchDraggedId = card.dataset.id;
+  touchDraggedCategory = card.dataset.category;
+  const touch = e.touches[0];
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+  const rect = card.getBoundingClientRect();
+  touchOffsetX = touch.clientX - rect.left;
+  touchOffsetY = touch.clientY - rect.top;
+}, { passive: false });
+
+document.addEventListener('touchmove', (e) => {
+  if (!touchDraggedId) return;
+  const touch = e.touches[0];
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+  if (!touchMoved && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+  if (!touchMoved) {
+    touchMoved = true;
+    const card = document.querySelector(`.idiom-card[data-id="${touchDraggedId}"]`);
+    if (card) card.classList.add('dragging');
+    touchClone = document.createElement('div');
+    touchClone.className = 'touch-clone';
+    const idiom = idioms.find(i => i.id === touchDraggedId);
+    touchClone.textContent = idiom ? idiom.word : '';
+    document.body.appendChild(touchClone);
+  }
+  if (touchClone) {
+    touchClone.style.left = (touch.clientX - touchOffsetX) + 'px';
+    touchClone.style.top = (touch.clientY - touchOffsetY) + 'px';
+  }
+  const elem = document.elementFromPoint(touch.clientX, touch.clientY);
+  $$('.zone').forEach(z => z.classList.remove('drag-over'));
+  if (elem) {
+    const zone = elem.closest('.zone');
+    if (zone && zone.dataset.category !== touchDraggedCategory) zone.classList.add('drag-over');
+  }
+}, { passive: false });
+
+document.addEventListener('touchend', () => {
+  if (!touchDraggedId) return;
+  if (touchClone) {
+    const cx = parseInt(touchClone.style.left) + touchOffsetX;
+    const cy = parseInt(touchClone.style.top) + touchOffsetY;
+    const elem = document.elementFromPoint(cx, cy);
+    if (elem) {
+      const zone = elem.closest('.zone');
+      if (zone && zone.dataset.category !== touchDraggedCategory) {
+        const idiom = idioms.find(i => i.id === touchDraggedId);
+        if (idiom) {
+          idiom.category = zone.dataset.category;
+          persist();
+          renderZones();
+          setupCardEvents();
+        }
+      }
+    }
+    touchClone.remove();
+    touchClone = null;
+  }
+  const card = document.querySelector(`.idiom-card[data-id="${touchDraggedId}"]`);
+  if (card) card.classList.remove('dragging');
+  $$('.zone').forEach(z => z.classList.remove('drag-over'));
+  touchDraggedId = null;
+  touchDraggedCategory = null;
+  touchMoved = false;
+});
+
+// ====== Tab switching ======
+tabManage.addEventListener('click', () => switchTab('manage'));
+tabTrain.addEventListener('click', () => switchTab('train'));
+
+function switchTab(tab) {
+  currentTab = tab;
+  if (tab === 'manage') {
+    tabManage.classList.add('active');
+    tabTrain.classList.remove('active');
+    pageManage.classList.add('active');
+    pageTrain.classList.remove('active');
+    btnAdd.style.display = 'flex';
+  } else {
+    tabTrain.classList.add('active');
+    tabManage.classList.remove('active');
+    pageTrain.classList.add('active');
+    pageManage.classList.remove('active');
+    btnAdd.style.display = 'none';
+    resetTraining();
+    updateTrainInfo();
+  }
+}
+
+// ====== Training (uses ALL idioms from all users) ======
+function updateTrainInfo() {
+  const n = Math.min(idioms.length, 20);
+  if (idioms.length === 0) {
+    trainInfo.textContent = '请先在词汇管理中添加一些成语';
+    $('#btnStartTrain').disabled = true;
+  } else {
+    trainInfo.textContent = `当前所有用户共记录 ${idioms.length} 个成语，将从其中随机抽取 ${n} 个进行训练`;
+    $('#btnStartTrain').disabled = false;
+  }
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function resetTraining() {
+  trainQuestions = [];
+  trainIndex = 0;
+  trainCorrect = 0;
+  trainWrongItems = [];
+  trainStartTime = 0;
+  trainAnswered = false;
+  clearInterval(trainTimerInterval);
+  trainTimerInterval = null;
+  trainStart.style.display = '';
+  trainQuiz.classList.remove('active');
+  trainResult.classList.remove('active');
+  trainResult.innerHTML = '';
+}
+
+$('#btnStartTrain').addEventListener('click', startTraining);
+
+function startTraining() {
+  resetTraining();
+  const limit = Math.min(idioms.length, 20);
+  const pool = shuffle(idioms).slice(0, limit);
+
+  trainQuestions = pool.map(q => {
+    const wrongPool = idioms.filter(i => i.id !== q.id);
+    const shuffledWrong = shuffle(wrongPool).slice(0, 3);
+    const options = shuffle([
+      { meaning: q.meaning, correct: true },
+      ...shuffledWrong.map(w => ({ meaning: w.meaning, correct: false }))
+    ]);
+    return { idiom: q, options };
+  });
+
+  trainIndex = 0;
+  trainCorrect = 0;
+  trainWrongItems = [];
+  trainAnswered = false;
+  trainStartTime = Date.now();
+
+  trainStart.style.display = 'none';
+  trainQuiz.classList.add('active');
+  trainResult.classList.remove('active');
+  trainResult.innerHTML = '';
+
+  showQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(trainTimerInterval);
+  trainTimerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - trainStartTime) / 1000);
+  const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const s = (elapsed % 60).toString().padStart(2, '0');
+  $('#quizTimer').textContent = m + ':' + s;
+}
+
+function showQuestion() {
+  if (trainIndex >= trainQuestions.length) { finishTraining(); return; }
+  trainAnswered = false;
+  const q = trainQuestions[trainIndex];
+  const total = trainQuestions.length;
+  $('#quizProgress').textContent = `${trainIndex + 1} / ${total}`;
+  $('#quizProgressBar').style.width = ((trainIndex / total) * 100) + '%';
+  $('#quizWord').textContent = q.idiom.word;
+
+  const labels = ['A', 'B', 'C', 'D'];
+  $('#quizOptions').innerHTML = q.options.map((opt, i) => `
+    <button data-index="${i}">
+      <strong>${labels[i]}.</strong> ${escHtml(opt.meaning)}
+    </button>
+  `).join('');
+  $$('#quizOptions button').forEach(btn => {
+    btn.addEventListener('click', () => onSelectAnswer(parseInt(btn.dataset.index)));
+  });
+}
+
+function onSelectAnswer(selectedIndex) {
+  if (trainAnswered) return;
+  trainAnswered = true;
+  const q = trainQuestions[trainIndex];
+  const correctIndex = q.options.findIndex(o => o.correct);
+  const isCorrect = q.options[selectedIndex].correct;
+  if (isCorrect) { trainCorrect++; }
+  else {
+    trainWrongItems.push({
+      word: q.idiom.word,
+      correctMeaning: q.options[correctIndex].meaning,
+      userMeaning: q.options[selectedIndex].meaning
+    });
+  }
+  const buttons = $$('#quizOptions button');
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correctIndex) btn.classList.add('correct');
+    if (i === selectedIndex && !q.options[i].correct) btn.classList.add('wrong');
+  });
+  setTimeout(() => { trainIndex++; showQuestion(); }, 800);
+}
+
+function finishTraining() {
+  clearInterval(trainTimerInterval);
+  const elapsed = Math.floor((Date.now() - trainStartTime) / 1000);
+  const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const s = (elapsed % 60).toString().padStart(2, '0');
+  const total = trainQuestions.length;
+  const pct = Math.round((trainCorrect / total) * 100);
+
+  trainQuiz.classList.remove('active');
+  trainResult.classList.add('active');
+
+  let wrongHtml = '';
+  if (trainWrongItems.length > 0) {
+    wrongHtml = `
+      <div class="wrong-list">
+        <h4>错题回顾 (${trainWrongItems.length})</h4>
+        ${trainWrongItems.map(w => `
+          <div class="wrong-item">
+            <div class="wi-word">${escHtml(w.word)}</div>
+            <div class="wi-detail">
+              你的选择：<span class="user-wrong">${escHtml(w.userMeaning)}</span><br>
+              正确答案：<span class="correct">${escHtml(w.correctMeaning)}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  trainResult.innerHTML = `
+    <div class="result-summary">
+      <div class="score-ring">${pct}%</div>
+      <h3>${pct >= 80 ? '太棒了！' : pct >= 60 ? '继续加油！' : '多多练习！'}</h3>
+      <div class="stats">
+        <div class="stat"><div class="val">${m}:${s}</div><div class="lbl">用时</div></div>
+        <div class="stat"><div class="val">${trainCorrect}/${total}</div><div class="lbl">正确</div></div>
+        <div class="stat"><div class="val">${trainWrongItems.length}</div><div class="lbl">错误</div></div>
+      </div>
+    </div>
+    ${wrongHtml}
+    <div class="result-actions">
+      <button class="btn-retry" id="btnRetry">再来一次</button>
+      <button class="btn-back" id="btnBackToManage">返回词汇管理</button>
+    </div>
+  `;
+
+  $('#btnRetry').addEventListener('click', startTraining);
+  $('#btnBackToManage').addEventListener('click', () => switchTab('manage'));
+}
+
+// ====== Import / Export ======
+$('#btnExport').addEventListener('click', () => {
+  const data = JSON.stringify(appData, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `成语备份_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+$('#btnImport').addEventListener('click', () => $('#importFile').click());
+
+$('#importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      // Support both old (array) and new (object) formats
+      if (Array.isArray(imported)) {
+        if (!confirm(`发现旧格式数据（${imported.length} 个成语）。\n\n将导入到当前用户的名下，确定继续？`)) return;
+        const newIdioms = imported.map(i => ({ ...i, userId: currentUserId, id: i.id || generateId() }));
+        idioms = idioms.concat(newIdioms);
+      } else if (imported.users && imported.idioms) {
+        const mode = confirm(
+          `发现 ${imported.users.length} 个用户、${imported.idioms.length} 个成语。\n\n` +
+          `点击"确定"替换当前全部数据\n点击"取消"合并到现有数据`
+        );
+        if (mode) {
+          users = imported.users;
+          idioms = imported.idioms;
+          currentUserId = imported.currentUserId || users[0]?.id;
+        } else {
+          // Merge: map old user IDs to avoid conflicts
+          const userIdMap = {};
+          for (const u of imported.users) {
+            const oldId = u.id;
+            const newId = generateId();
+            userIdMap[oldId] = newId;
+            u.id = newId;
+          }
+          for (const i of imported.idioms) {
+            i.userId = userIdMap[i.userId] || currentUserId;
+            i.id = generateId();
+          }
+          users = users.concat(imported.users);
+          idioms = idioms.concat(imported.idioms);
+        }
+      } else {
+        throw new Error('格式错误');
+      }
+      persist();
+      renderUserSelect();
+      renderZones();
+      setupCardEvents();
+      updateTrainInfo();
+      alert('导入完成！');
+    } catch {
+      alert('文件格式不正确，请选择有效的备份文件');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// ====== Token management ======
+$('#btnToken').addEventListener('click', () => {
+  const current = getToken();
+  const token = prompt(
+    '修改 GitHub Token（留空则清除）：\n\n' +
+    '当前 Token：' + (current ? current.substring(0, 10) + '...' : '未设置') + '\n\n' +
+    '输入新 Token 或留空删除：'
+  );
+  if (token === null) return; // cancelled
+  if (token.trim()) {
+    localStorage.setItem(SYNC_TOKEN_KEY, token.trim());
+    showToast('Token 已更新', 2000);
+    updateSyncStatus('Token 已更新');
+  } else if (current) {
+    localStorage.removeItem(SYNC_TOKEN_KEY);
+    showToast('Token 已清除', 2000);
+    updateSyncStatus('未配置同步');
+  }
+});
+
+// ====== Cloud Sync ======
+$('#btnSync').addEventListener('click', doSync);
+
+function mergeIdioms(localIdioms, remoteIdioms, localDeleted, remoteDeleted) {
+  // Combine deleted IDs from both sides
+  const deletedIds = new Set();
+  (localDeleted || []).forEach(d => deletedIds.add(d.id));
+  (remoteDeleted || []).forEach(d => deletedIds.add(d.id));
+
+  // Build merged map: key=id, keep newest updatedAt
+  const merged = new Map();
+  for (const i of localIdioms) {
+    if (!deletedIds.has(i.id)) merged.set(i.id, i);
+  }
+  for (const i of remoteIdioms) {
+    if (deletedIds.has(i.id)) continue;
+    const existing = merged.get(i.id);
+    if (!existing) {
+      merged.set(i.id, i);
+    } else {
+      // Both have it — keep the one with newer updatedAt
+      const localTime = existing.updatedAt || existing.createdAt || '';
+      const remoteTime = i.updatedAt || i.createdAt || '';
+      if (remoteTime > localTime) merged.set(i.id, i);
+    }
+  }
+  return {
+    idioms: Array.from(merged.values()),
+    deletedIds: Array.from(deletedIds).map(id => {
+      const existing = (localDeleted || []).find(d => d.id === id) || (remoteDeleted || []).find(d => d.id === id);
+      return existing || { id, deletedAt: new Date().toISOString() };
+    })
+  };
+}
+
+async function doSync() {
+  const token = getToken();
+  if (!token) { showTokenSetup(); return; }
+  updateSyncStatus('同步中...');
+
+  // Wait for any pending push to finish
+  if (_pushPromise) {
+    const result = await _pushPromise;
+    if (!result.ok) {
+      updateSyncStatus(result.reason === 'rate_limit' ? 'GitHub限流，请稍后再试' : '推送失败，请重试');
+      return;
+    }
+  }
+
+  // 1. Pull remote first
+  const remote = await gistFetch();
+  if (remote === null) { updateSyncStatus('拉取失败，请检查网络'); return; }
+
+  // 2. Merge deleted user IDs
+  const remoteDeletedUsers = remote._deletedUserIds || [];
+  const allDeletedUserIds = new Set();
+  _deletedUserIds.forEach(d => allDeletedUserIds.add(d.id));
+  remoteDeletedUsers.forEach(d => allDeletedUserIds.add(d.id));
+
+  // 3. Merge users (filter out deleted, merge by ID)
+  const userMap = new Map();
+  for (const u of users) {
+    if (!allDeletedUserIds.has(u.id)) userMap.set(u.id, u);
+  }
+  for (const u of (remote.users || [])) {
+    if (allDeletedUserIds.has(u.id)) continue;
+    if (!userMap.has(u.id)) userMap.set(u.id, u);
+  }
+  users = Array.from(userMap.values());
+
+  // 4. Merge deleted user IDs list
+  _deletedUserIds = Array.from(allDeletedUserIds).map(id => {
+    const found = _deletedUserIds.find(d => d.id === id) || remoteDeletedUsers.find(d => d.id === id);
+    return found || { id, deletedAt: new Date().toISOString() };
+  });
+
+  // 5. Ensure currentUserId is valid
+  if (!users.find(u => u.id === currentUserId)) {
+    currentUserId = users[0]?.id || null;
+  }
+  // If still no users, create default
+  if (users.length === 0) {
+    const defaultUser = { id: generateId(), name: '默认用户', createdAt: new Date().toISOString() };
+    users.push(defaultUser);
+    currentUserId = defaultUser.id;
+  }
+
+  // 6. Merge idioms
+  const merged = mergeIdioms(
+    idioms, remote.idioms || [],
+    _deletedIds, remote._deletedIds || []
+  );
+  idioms = merged.idioms;
+  _deletedIds = merged.deletedIds;
+
+  // 7. Push merged result
+  appData = { users, idioms, currentUserId, _deletedIds, _deletedUserIds };
+  const pushResult = await saveAppData(appData);
+  if (!pushResult.ok) {
+    updateSyncStatus(pushResult.reason === 'rate_limit' ? 'GitHub限流，请稍后再试' : '推送失败，请检查网络');
+    return;
+  }
+
+  renderUserSelect();
+  renderZones();
+  setupCardEvents();
+  updateTrainInfo();
+  updateSyncStatus('已同步 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'}));
+}
+
+function updateSyncStatus(msg) {
+  $('#syncStatus').textContent = msg;
+  if (msg.includes('失败') || msg.includes('限流') || msg.includes('错误')) $('#syncStatus').style.color = 'var(--danger)';
+  else if (msg === '同步中...') $('#syncStatus').style.color = 'var(--primary-light)';
+  else if (msg.startsWith('已同步') || msg.includes('Token')) $('#syncStatus').style.color = 'var(--success)';
+  else $('#syncStatus').style.color = 'var(--text-light)';
+}
+
+function showTokenSetup() {
+  const current = getToken();
+  const token = prompt(
+    '配置 GitHub Token：\n\n' +
+    '当前 Token：' + (current ? current.substring(0, 10) + '...' : '未设置') + '\n\n' +
+    '请输入您的 GitHub Token：'
+  );
+  if (token && token.trim()) {
+    localStorage.setItem(SYNC_TOKEN_KEY, token.trim());
+    updateSyncStatus('Token 已保存');
+    setTimeout(() => doSync(), 300);
+  }
+}
+
+// ====== Initial render ======
+renderUserSelect();
+renderZones();
+setupCardEvents();
+updateTrainInfo();
+
+(async function initialSync() {
+  const token = getToken();
+  if (!token) { updateSyncStatus('未配置同步'); return; }
+  updateSyncStatus('同步中...');
+
+  // 1. Pull remote first
+  const remote = await gistFetch();
+  if (!remote || Array.isArray(remote)) {
+    // No remote data yet — ensure we have at least one user, then push local
+    if (users.length === 0) {
+      const defaultUser = { id: generateId(), name: '默认用户', createdAt: new Date().toISOString() };
+      users.push(defaultUser);
+      currentUserId = defaultUser.id;
+    }
+    appData = { users, idioms, currentUserId, _deletedIds, _deletedUserIds };
+    const pushResult = await saveAppData(appData);
+    renderUserSelect();
+    renderZones();
+    setupCardEvents();
+    updateTrainInfo();
+    updateSyncStatus(pushResult.ok ? '已同步 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'}) : '同步失败');
+    return;
+  }
+
+  // 2. Merge deleted user IDs
+  const remoteDeletedUsers = remote._deletedUserIds || [];
+  const allDeletedUserIds = new Set();
+  _deletedUserIds.forEach(d => allDeletedUserIds.add(d.id));
+  remoteDeletedUsers.forEach(d => allDeletedUserIds.add(d.id));
+
+  // 3. Merge users (filter out deleted)
+  const userMap = new Map();
+  for (const u of users) {
+    if (!allDeletedUserIds.has(u.id)) userMap.set(u.id, u);
+  }
+  for (const u of (remote.users || [])) {
+    if (allDeletedUserIds.has(u.id)) continue;
+    if (!userMap.has(u.id)) userMap.set(u.id, u);
+  }
+  users = Array.from(userMap.values());
+
+  _deletedUserIds = Array.from(allDeletedUserIds).map(id => {
+    const found = _deletedUserIds.find(d => d.id === id) || remoteDeletedUsers.find(d => d.id === id);
+    return found || { id, deletedAt: new Date().toISOString() };
+  });
+
+  // 4. Ensure currentUserId is valid
+  if (!users.find(u => u.id === currentUserId)) {
+    currentUserId = users[0]?.id || null;
+  }
+  if (users.length === 0) {
+    const defaultUser = { id: generateId(), name: '默认用户', createdAt: new Date().toISOString() };
+    users.push(defaultUser);
+    currentUserId = defaultUser.id;
+  }
+
+  // 5. Merge idioms
+  const merged = mergeIdioms(
+    idioms, remote.idioms || [],
+    _deletedIds, remote._deletedIds || []
+  );
+  idioms = merged.idioms;
+  _deletedIds = merged.deletedIds;
+
+  // 6. Push merged result
+  appData = { users, idioms, currentUserId, _deletedIds, _deletedUserIds };
+  const pushResult = await saveAppData(appData);
+
+  renderUserSelect();
+  renderZones();
+  setupCardEvents();
+  updateTrainInfo();
+  updateSyncStatus(pushResult.ok ? '已同步 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'}) : '同步失败');
+})();
+</script>
+</body>
+</html>
